@@ -38,3 +38,147 @@ $("enter").onclick=()=>$("mission").scrollIntoView({behavior:"smooth"});
 $("restart").onclick=()=>{if(dlg.open)dlg.close();if(result.open)result.close();reset();};
 $("again").onclick=()=>{result.close();reset();};
 reset();
+
+const firewallLevels = [
+{
+ title: "LEVEL 1: NETWORK SETUP",
+ question: "Where should a company firewall be placed?",
+ options: [
+  "Between internet and company network",
+  "Inside the keyboard",
+  "Between monitor and CPU"
+ ],
+ answer: 0,
+ explain: "Correct! A perimeter firewall controls traffic entering and leaving the company network."
+},
+{
+ title: "LEVEL 2: FIREWALL INSTALLATION",
+ question: "Which interface connects to the internet?",
+ options: [
+  "LAN",
+  "WAN",
+  "USB"
+ ],
+ answer: 1,
+ explain: "Correct! WAN is the external network interface."
+},
+{
+ title: "LEVEL 3: FIREWALL RULES",
+ question: "Which port is commonly used for HTTPS?",
+ options: [
+  "Port 21",
+  "Port 22",
+  "Port 443"
+ ],
+ answer: 2,
+ explain: "Correct! HTTPS commonly uses TCP port 443."
+},
+{
+ title: "LEVEL 4: ATTACK DETECTION",
+ question: "You detect an unauthorized connection attempt. What should you do?",
+ options: [
+  "Allow all traffic",
+  "Inspect logs and apply an appropriate blocking rule",
+  "Disable the firewall"
+ ],
+ answer: 1,
+ explain: "Correct! Investigate the traffic and apply a controlled security rule."
+},
+{
+ title: "LEVEL 5: FINAL SECURITY TEST",
+ question: "Which approach provides better network security?",
+ options: [
+  "Allow every connection",
+  "Use default passwords",
+  "Apply least privilege and deny unauthorized traffic"
+ ],
+ answer: 2,
+ explain: "Excellent! Least privilege reduces unnecessary network access."
+}
+];
+
+let fwCurrent = 0;
+let fwScore = 0;
+let fwAnswered = false;
+
+function fwLoadLevel() {
+ const level = firewallLevels[fwCurrent];
+
+ document.getElementById("fw-level").textContent = level.title;
+ document.getElementById("fw-question").textContent = level.question;
+ document.getElementById("fw-progress").textContent =
+  `${fwCurrent + 1}/5`;
+
+ document.getElementById("fw-score").textContent = fwScore;
+ document.getElementById("fw-feedback").textContent =
+  "Select the correct configuration.";
+
+ const options = document.getElementById("fw-options");
+ options.innerHTML = "";
+ fwAnswered = false;
+
+ level.options.forEach((option, index) => {
+  const button = document.createElement("button");
+  button.textContent = option;
+
+  button.addEventListener("click", () => {
+   if (fwAnswered) return;
+
+   fwAnswered = true;
+
+   const feedback = document.getElementById("fw-feedback");
+
+   if (index === level.answer) {
+    fwScore += 100;
+    feedback.textContent = "✓ CORRECT! +100 POINTS. " + level.explain;
+    feedback.style.color = "#65e6aa";
+   } else {
+    feedback.textContent = "✗ Incorrect. " + level.explain;
+    feedback.style.color = "#ff6078";
+   }
+
+   document.getElementById("fw-score").textContent = fwScore;
+
+   Array.from(options.children).forEach((btn, i) => {
+    btn.disabled = true;
+    if (i === level.answer) {
+     btn.style.borderColor = "#65e6aa";
+    }
+   });
+  });
+
+  options.appendChild(button);
+ });
+}
+
+document.getElementById("fw-next").addEventListener("click", () => {
+ if (!fwAnswered) {
+  document.getElementById("fw-feedback").textContent =
+   "Complete the current challenge first!";
+  return;
+ }
+
+ if (fwCurrent === firewallLevels.length - 1) {
+  document.getElementById("fw-level").textContent =
+   "COMPANY NETWORK SECURED!";
+  document.getElementById("fw-question").textContent =
+   "Simulation completed. Final score: " + fwScore + "/500";
+  document.getElementById("fw-options").innerHTML = "";
+  document.getElementById("fw-feedback").textContent =
+   "Congratulations, Cyber Defender!";
+  document.getElementById("fw-next").disabled = true;
+  return;
+ }
+
+ fwCurrent++;
+ fwLoadLevel();
+});
+
+document.getElementById("fw-restart").addEventListener("click", () => {
+ fwCurrent = 0;
+ fwScore = 0;
+ document.getElementById("fw-next").disabled = false;
+ fwLoadLevel();
+});
+
+fwLoadLevel();
