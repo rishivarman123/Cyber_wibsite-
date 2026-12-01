@@ -17,3 +17,34 @@
 <dialog id="challenge"><form method="dialog" class="modal"><button class="close" value="cancel">×</button><p class="eyebrow">SECURITY CHECK / KNOWLEDGE IS POWER</p><h2 id="challengeTitle">FIREWALL DETECTED</h2><p id="question"></p><div id="answers" class="answers"></div><p id="feedback"></p></form></dialog>
 <dialog id="result"><div class="modal result"><p class="eyebrow">MISSION REPORT</p><h2 id="resultTitle">MISSION COMPLETE</h2><p id="resultText"></p><button class="primary" id="again">RUN IT BACK ↻</button></div></dialog>
 <script src="game.js"></script></body></html>
+
+<section class="section" id="firewall-lab">
+  <p class="eyebrow">03 / CORPORATE SECURITY LAB</p>
+  <h2>FIREWALL <em>DEFENSE SIMULATOR</em></h2>
+  <p>Build and protect a fictional company network.</p>
+
+  <div class="firewall-game">
+    <h3 id="fw-level">LEVEL 1: NETWORK SETUP</h3>
+    <p id="fw-question">
+      Where should the company firewall be placed?
+    </p>
+
+    <div id="fw-options"></div>
+
+    <p id="fw-feedback" aria-live="polite">
+      Select the correct configuration.
+    </p>
+
+    <div class="fw-stats">
+      <span> SCORE: <b id="fw-score">0</b></span>
+      <span> LEVEL: <b id="fw-progress">1/5</b></span>
+    </div>
+
+    <button class="primary" id="fw-next">
+      NEXT CHALLENGE →
+    </button>
+    <button class="outline" id="fw-restart">
+      RESTART SIMULATION ↻
+    </button>
+  </div>
+</section>
