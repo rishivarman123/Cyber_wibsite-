@@ -182,3 +182,245 @@ document.getElementById("fw-restart").addEventListener("click", () => {
 });
 
 fwLoadLevel();
+
+
+/* CYBER_HUNTER ARCADE */
+
+// GAME 1: CODE BREAKER
+
+let cbSecret = "";
+let cbAttempts = 8;
+
+function cbNewGame() {
+  cbSecret = "";
+  while (cbSecret.length < 3) {
+    let digit = Math.floor(Math.random() * 10).toString();
+    if (!cbSecret.includes(digit)) cbSecret += digit;
+  }
+
+  cbAttempts = 8;
+  document.getElementById("cb-input").value = "";
+  document.getElementById("cb-info").textContent =
+    "You have 8 attempts.";
+}
+
+document.getElementById("cb-check").onclick = function() {
+  let guess = document.getElementById("cb-input").value;
+  let info = document.getElementById("cb-info");
+
+  if (!/^\d{3}$/.test(guess) ||
+      new Set(guess).size !== 3) {
+    info.textContent = "Enter 3 different digits!";
+    return;
+  }
+
+  if (cbAttempts <= 0) return;
+
+  cbAttempts--;
+
+  let correct = 0;
+  let misplaced = 0;
+
+  for (let i = 0; i < 3; i++) {
+    if (guess[i] === cbSecret[i]) correct++;
+    else if (cbSecret.includes(guess[i])) misplaced++;
+  }
+
+  if (correct === 3) {
+    info.textContent = "SYSTEM CRACKED! YOU WIN! 🎉";
+    cbAttempts = 0;
+  } else if (cbAttempts === 0) {
+    info.textContent = "LOCKED! Secret was " + cbSecret;
+  } else {
+    info.textContent =
+      "Correct position: " + correct +
+      " | Wrong position: " + misplaced +
+      " | Attempts left: " + cbAttempts;
+  }
+};
+
+document.getElementById("cb-reset").onclick = cbNewGame;
+cbNewGame();
+
+
+// GAME 2: MEMORY HACKER
+
+const memorySymbols = ["🕷️","🦇","💻","🔐",
+                       "⚡","👾","🛡️","💎"];
+
+let memoryCards = [];
+let memoryOpen = [];
+let memoryMatched = [];
+let memoryMoves = 0;
+let memoryLocked = false;
+
+function memoryNewGame() {
+  memoryCards = [...memorySymbols, ...memorySymbols]
+    .sort(() => Math.random() - 0.5);
+
+  memoryOpen = [];
+  memoryMatched = [];
+  memoryMoves = 0;
+  memoryLocked = false;
+
+  document.getElementById("memory-info").textContent =
+    "Moves: 0";
+
+  memoryDraw();
+}
+
+function memoryDraw() {
+  const board = document.getElementById("memory-board");
+  board.innerHTML = "";
+
+  memoryCards.forEach((symbol, i) => {
+    const button = document.createElement("button");
+    button.className = "memory-tile";
+
+    const visible =
+      memoryOpen.includes(i) || memoryMatched.includes(i);
+
+    button.textContent = visible ? symbol : "?";
+
+    if (memoryMatched.includes(i)) {
+      button.classList.add("matched");
+    }
+
+    button.onclick = () => memoryFlip(i);
+    button.disabled = visible || memoryLocked;
+
+    board.appendChild(button);
+  });
+}
+
+function memoryFlip(i) {
+  if (memoryLocked ||
+      memoryOpen.includes(i) ||
+      memoryMatched.includes(i)) return;
+
+  memoryOpen.push(i);
+
+  if (memoryOpen.length === 2) {
+    memoryMoves++;
+
+    const info = document.getElementById("memory-info");
+
+    if (memoryCards[memoryOpen[0]] ===
+        memoryCards[memoryOpen[1]]) {
+
+      memoryMatched.push(...memoryOpen);
+      memoryOpen = [];
+
+      if (memoryMatched.length === 16) {
+        info.textContent =
+          "SYSTEM UNLOCKED! Moves: " + memoryMoves + " 🏆";
+      } else {
+        info.textContent = "Matched! Moves: " + memoryMoves;
+      }
+
+      memoryDraw();
+      return;
+    }
+
+    memoryLocked = true;
+    memoryDraw();
+
+    setTimeout(() => {
+      memoryOpen = [];
+      memoryLocked = false;
+      memoryDraw();
+      info.textContent = "Moves: " + memoryMoves;
+    }, 800);
+
+    return;
+  }
+
+  memoryDraw();
+}
+
+document.getElementById("memory-reset").onclick =
+  memoryNewGame;
+
+memoryNewGame();
+
+
+// GAME 3: CYBER REFLEX
+
+let reflexScore = 0;
+let reflexTime = 20;
+let reflexActive = false;
+let reflexTimer = null;
+let reflexTimeout = null;
+
+const reflexArea = document.getElementById("reflex-area");
+const reflexTarget = document.getElementById("reflex-target");
+
+function reflexMoveTarget() {
+  const maxX = Math.max(0, reflexArea.clientWidth - 45);
+  const maxY = Math.max(0, reflexArea.clientHeight - 45);
+
+  reflexTarget.style.left =
+    Math.floor(Math.random() * (maxX + 1)) + "px";
+
+  reflexTarget.style.top =
+    Math.floor(Math.random() * (maxY + 1)) + "px";
+}
+
+function reflexStart() {
+  clearInterval(reflexTimer);
+  clearTimeout(reflexTimeout);
+
+  reflexScore = 0;
+  reflexTime = 20;
+  reflexActive = true;
+
+  document.getElementById("reflex-start").style.display =
+    "none";
+
+  reflexTarget.style.display = "block";
+  reflexMoveTarget();
+
+  document.getElementById("reflex-info").textContent =
+    "Score: 0 | Time: 20";
+
+  reflexTimer = setInterval(() => {
+    reflexTime--;
+
+    document.getElementById("reflex-info").textContent =
+      "Score: " + reflexScore +
+      " | Time: " + reflexTime;
+
+    if (reflexTime <= 0) {
+      reflexEnd();
+    }
+  }, 1000);
+}
+
+function reflexEnd() {
+  reflexActive = false;
+  clearInterval(reflexTimer);
+  reflexTarget.style.display = "none";
+
+  document.getElementById("reflex-start").style.display =
+    "block";
+
+  document.getElementById("reflex-start").textContent =
+    "GAME OVER!";
+
+  document.getElementById("reflex-info").textContent =
+    "Final score: " + reflexScore + " 🏆";
+}
+
+reflexTarget.onclick = () => {
+  if (!reflexActive) return;
+
+  reflexScore++;
+  reflexMoveTarget();
+
+  document.getElementById("reflex-info").textContent =
+    "Score: " + reflexScore +
+    " | Time: " + reflexTime;
+};
+
+document.getElementById("reflex-start-btn").onclick =
+  reflexStart;
