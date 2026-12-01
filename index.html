@@ -48,3 +48,40 @@
     </button>
   </div>
 </section>
+
+<section class="section" id="arcade">
+  <p class="eyebrow">04 / CYBER ARCADE</p>
+  <h2>CHOOSE YOUR <em>BATTLE</em></h2>
+
+  <div class="arcade-grid">
+    <article class="arcade-card">
+      <h3>⌘ CYBER CODE BREAKER</h3>
+      <p>Crack the secret 3-digit code.</p>
+      <input id="cb-input" maxlength="3" inputmode="numeric"
+        placeholder="Enter 3 digits">
+      <button class="primary" id="cb-check">CRACK CODE</button>
+      <p id="cb-info">You have 8 attempts.</p>
+      <button class="outline" id="cb-reset">NEW GAME</button>
+    </article>
+
+    <article class="arcade-card">
+      <h3>◈ MEMORY HACKER</h3>
+      <p>Match all 8 symbol pairs.</p>
+      <div id="memory-board"></div>
+      <p id="memory-info">Moves: 0</p>
+      <button class="outline" id="memory-reset">RESTART</button>
+    </article>
+
+    <article class="arcade-card">
+      <h3>⚡ CYBER REFLEX</h3>
+      <p>Hit the target as many times as possible!</p>
+      <div id="reflex-area">
+        <span id="reflex-target">🎯</span>
+        <span id="reflex-start">PRESS START</span>
+      </div>
+      <p id="reflex-info">Score: 0 | Time: 20</p>
+      <button class="primary" id="reflex-start-btn">START GAME</button>
+    </article>
+  </div>
+</section>
+
