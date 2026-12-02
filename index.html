@@ -85,3 +85,336 @@
   </div>
 </section>
 
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Firewall Defender</title>
+
+<style>
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    padding: 20px;
+    background: #050b18;
+    color: #00ffcc;
+    font-family: Arial, sans-serif;
+    text-align: center;
+}
+
+.container {
+    max-width: 650px;
+    margin: auto;
+    background: #101b30;
+    padding: 22px;
+    border: 1px solid #00ffcc;
+    border-radius: 15px;
+}
+
+h1 {
+    color: #00ffcc;
+    text-shadow: 0 0 12px #00ffcc;
+}
+
+.stats {
+    display: flex;
+    justify-content: space-around;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin: 20px 0;
+}
+
+.stat {
+    background: #071326;
+    padding: 12px;
+    border-radius: 8px;
+    flex: 1;
+    min-width: 90px;
+}
+
+.network {
+    padding: 25px 10px;
+    background: #071326;
+    border: 1px dashed #00ffcc;
+    border-radius: 12px;
+    margin: 20px 0;
+}
+
+.shield {
+    font-size: 65px;
+}
+
+.packet {
+    font-size: 19px;
+    margin: 15px 0;
+    color: white;
+    overflow-wrap: anywhere;
+}
+
+button {
+    padding: 14px 22px;
+    margin: 8px;
+    border: none;
+    border-radius: 8px;
+    font-weight: bold;
+    cursor: pointer;
+    font-size: 15px;
+}
+
+.allow {
+    background: #00cc77;
+    color: black;
+}
+
+.block {
+    background: #ff334f;
+    color: white;
+}
+
+.start {
+    background: #00ccff;
+    color: black;
+}
+
+button:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+#message {
+    min-height: 28px;
+    margin: 15px;
+    font-weight: bold;
+}
+
+#gameArea {
+    display: none;
+}
+
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+<h1>🛡️ FIREWALL DEFENDER</h1>
+<p>Protect your network from cyber attacks!</p>
+
+<div class="stats">
+    <div class="stat">❤️ Health<br><b id="health">100</b></div>
+    <div class="stat">⭐ Score<br><b id="score">0</b></div>
+    <div class="stat">🎯 Level<br><b id="level">1</b></div>
+</div>
+
+<div id="startScreen">
+    <h2>MISSION: PROTECT THE NETWORK</h2>
+    <p>Identify malicious packets and block them.</p>
+    <button class="start" onclick="startGame()">START MISSION</button>
+</div>
+
+<div id="gameArea">
+
+<div class="network">
+    <div class="shield">🛡️</div>
+    <h2>NETWORK FIREWALL</h2>
+    <div class="packet" id="packet">
+        Waiting for incoming packet...
+    </div>
+    <p id="port"></p>
+</div>
+
+<h3>Choose Your Action</h3>
+
+<button class="allow" onclick="answer('ALLOW')">
+    ✅ ALLOW
+</button>
+
+<button class="block" onclick="answer('BLOCK')">
+    🚫 BLOCK
+</button>
+
+<p id="message"></p>
+
+<p>Packets remaining: <b id="remaining">5</b></p>
+
+</div>
+
+<div id="endScreen" style="display:none">
+    <h2 id="endTitle"></h2>
+    <p id="finalScore"></p>
+    <button class="start" onclick="startGame()">PLAY AGAIN</button>
+</div>
+
+</div>
+
+<script>
+
+let score = 0;
+let health = 100;
+let level = 1;
+let current = 0;
+let packets = [];
+let active = false;
+
+function createPackets() {
+
+    let trusted = [
+        {ip:"192.168.1.10", port:80, type:"ALLOW"},
+        {ip:"10.0.0.5", port:443, type:"ALLOW"},
+        {ip:"172.16.0.2", port:53, type:"ALLOW"},
+        {ip:"192.168.1.20", port:443, type:"ALLOW"}
+    ];
+
+    let malicious = [
+        {ip:"185.44.22.91", port:4444, type:"BLOCK"},
+        {ip:"91.200.12.7", port:8080, type:"BLOCK"},
+        {ip:"203.0.113.77", port:6667, type:"BLOCK"},
+        {ip:"198.51.100.45", port:31337, type:"BLOCK"}
+    ];
+
+    let all = [...trusted, ...malicious];
+
+    all.sort(() => Math.random() - 0.5);
+
+    return all.slice(0, 5);
+}
+
+function startGame() {
+
+    score = 0;
+    health = 100;
+    level = 1;
+    current = 0;
+    active = true;
+
+    packets = createPackets();
+
+    document.getElementById("startScreen").style.display = "none";
+    document.getElementById("endScreen").style.display = "none";
+    document.getElementById("gameArea").style.display = "block";
+
+    updateStats();
+    showPacket();
+}
+
+function showPacket() {
+
+    if (!active) return;
+
+    if (current >= packets.length) {
+        finishLevel();
+        return;
+    }
+
+    let p = packets[current];
+
+    document.getElementById("packet").textContent =
+        "Incoming IP: " + p.ip;
+
+    document.getElementById("port").textContent =
+        "Port Number: " + p.port;
+
+    document.getElementById("remaining").textContent =
+        packets.length - current;
+
+    document.getElementById("message").textContent =
+        "Inspect this connection!";
+}
+
+function answer(choice) {
+
+    if (!active || current >= packets.length) return;
+
+    let correct = packets[current].type === choice;
+
+    if (correct) {
+        score += 10;
+        document.getElementById("message").textContent =
+            "✅ Correct! Firewall action successful.";
+    } else {
+        health -= 20;
+        document.getElementById("message").textContent =
+            "❌ Wrong decision! Network damaged.";
+    }
+
+    current++;
+    updateStats();
+
+    if (health <= 0) {
+        active = false;
+        endGame(false);
+        return;
+    }
+
+    setTimeout(showPacket, 700);
+}
+
+function updateStats() {
+
+    document.getElementById("score").textContent = score;
+    document.getElementById("health").textContent = health;
+    document.getElementById("level").textContent = level;
+}
+
+function finishLevel() {
+
+    active = false;
+
+    if (level >= 5) {
+        endGame(true);
+        return;
+    }
+
+    level++;
+
+    document.getElementById("level").textContent = level;
+
+    document.getElementById("packet").textContent =
+        "LEVEL COMPLETED!";
+
+    document.getElementById("port").textContent =
+        "Get ready for the next attack.";
+
+    document.getElementById("message").innerHTML =
+        "🔥 Level " + level + " unlocked!";
+
+    let next = document.createElement("button");
+    next.className = "start";
+    next.textContent = "NEXT LEVEL";
+    next.onclick = function() {
+        next.remove();
+        packets = createPackets();
+        current = 0;
+        active = true;
+        showPacket();
+    };
+
+    document.getElementById("gameArea").appendChild(next);
+}
+
+function endGame(won) {
+
+    active = false;
+
+    document.getElementById("gameArea").style.display = "none";
+    document.getElementById("endScreen").style.display = "block";
+
+    document.getElementById("endTitle").textContent =
+        won ? "🏆 NETWORK PROTECTED!" : "💀 NETWORK COMPROMISED!";
+
+    document.getElementById("finalScore").textContent =
+        "Your Final Score: " + score;
+}
+
+</script>
+
+</body>
+</html>
+
+
+
